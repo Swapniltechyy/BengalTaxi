@@ -56,7 +56,7 @@ import innova from "@/assets/car-innova.png";
 import crysta from "@/assets/car-crysta.png";
 import tempo from "@/assets/car-tempo.png";
 import urbania from "@/assets/car-urbania.png";
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 import { CTASection } from "@/components/CTASection";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
@@ -331,6 +331,7 @@ const IconMap: Record<string, React.ElementType> = {
 
 // ─── Main Single Page Website Component ─────────────────────────────────────
 function SinglePageWebsite() {
+  const site = useSiteSettings();
   // Queries
   const { data: dbRoutes } = useQuery({ queryKey: ["routes"], queryFn: getRoutes });
   const { data: dbReviews } = useQuery({ queryKey: ["reviews"], queryFn: getReviews });
@@ -1072,10 +1073,6 @@ function SinglePageWebsite() {
                 </figure>
               ))}
             </div>
-          </div>
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-3 text-sm font-medium text-muted-foreground">
-            <CheckCircle2 className="h-5 w-5 text-brand" />
-            Verified pickups · Driver verification · Trip-level insurance
           </div>
         </div>
       </section>

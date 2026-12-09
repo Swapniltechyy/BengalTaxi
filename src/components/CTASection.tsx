@@ -1,9 +1,10 @@
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { Phone } from "lucide-react";
 
 export function CTASection() {
+  const site = useSiteSettings();
   return (
     <section id="cta-section" className="container-x my-20">
       <ScrollReveal>

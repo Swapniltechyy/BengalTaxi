@@ -4,7 +4,7 @@ import { ChevronDown, Phone, MessageCircle } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { CTASection } from "@/components/CTASection";
 import { ScrollReveal } from "@/components/ScrollReveal";
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 export const Route = createFileRoute("/faq")({
@@ -166,6 +166,7 @@ function FaqItem({ q, a, index }: { q: string; a: string; index: number }) {
 }
 
 function FaqPage() {
+  const site = useSiteSettings();
   return (
     <>
       <PageHero

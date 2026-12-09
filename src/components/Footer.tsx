@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 
 export function Footer() {
+  const site = useSiteSettings();
   return (
     <footer className="mt-24 border-t border-border bg-background text-foreground">
       <div className="checker-stripe h-1 w-full opacity-50" />

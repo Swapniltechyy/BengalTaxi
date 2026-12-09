@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Menu, Phone, X } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
-import { site } from "@/lib/site";
+import { AnimatePresence, motion } from "framer-motion";
+import { useSiteSettings } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 
 const links = [
@@ -14,6 +15,7 @@ const links = [
 ] as const;
 
 export function Navbar() {
+  const site = useSiteSettings();
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const navigate = useNavigate();
@@ -139,35 +141,62 @@ export function Navbar() {
             className="md:hidden inline-grid h-9 w-9 place-items-center rounded-md border border-border bg-background transition-colors hover:bg-accent focus-visible:outline-none"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
+            aria-expanded={open}
           >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span className="relative h-4 w-4">
+              <Menu
+                className={`absolute inset-0 h-4 w-4 transition-all duration-200 ease-out ${
+                  open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"
+                }`}
+              />
+              <X
+                className={`absolute inset-0 h-4 w-4 transition-all duration-200 ease-out ${
+                  open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0"
+                }`}
+              />
+            </span>
           </button>
         </div>
       </div>
 
       {/* Mobile nav */}
-      {open && (
-        <div className="md:hidden border-t border-border bg-background">
-          <div className="container-x py-2 flex flex-col">
-            {links.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => handleNavClick(l.id)}
-                className={`${baseMobile} ${activeSection === l.id ? "bg-accent" : ""}`}
-              >
-                {l.label}
-              </button>
-            ))}
-            <a
-              href={site.phoneHref}
-              className="mt-2 mb-3 inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-3 text-base font-semibold text-brand-foreground"
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="mobile-nav"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden overflow-hidden border-t border-border bg-background"
+          >
+            <motion.div
+              initial={{ y: -8 }}
+              animate={{ y: 0 }}
+              exit={{ y: -8 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="container-x py-2 flex flex-col"
             >
-              <Phone className="h-4 w-4" /> Call Now
-            </a>
-          </div>
-        </div>
-      )}
+              {links.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => handleNavClick(l.id)}
+                  className={`${baseMobile} ${activeSection === l.id ? "bg-accent" : ""}`}
+                >
+                  {l.label}
+                </button>
+              ))}
+              <a
+                href={site.phoneHref}
+                className="mt-2 mb-3 inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-3 text-base font-semibold text-brand-foreground"
+              >
+                <Phone className="h-4 w-4" /> Call Now
+              </a>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -5,7 +5,7 @@ import { Users, Briefcase, Snowflake, Phone, Music } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { PageHero } from "@/components/PageHero";
 import { CTASection } from "@/components/CTASection";
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 import dzire from "@/assets/car-dzire.png";
 import ertiga from "@/assets/car-ertiga.png";
 import innova from "@/assets/car-innova.png";
@@ -102,6 +102,7 @@ const cars = [
 ];
 
 function FleetPage() {
+  const site = useSiteSettings();
   const { data: dbCars, isLoading } = useQuery({ queryKey: ['vehicles'], queryFn: getVehicles });
   
   // Use database cars if available, filtering out inactive ones. Fallback to hardcoded array.

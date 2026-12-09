@@ -10,9 +10,24 @@ export const Route = createFileRoute('/admin/site-settings')({
   component: SiteSettings,
 });
 
+const SETTING_KEYS = [
+  'name',
+  'phone',
+  'whatsapp',
+  'email',
+  'tagline',
+  'address',
+  'phone_href',
+  'whatsapp_href',
+] as const;
+
 function SiteSettings() {
   const queryClient = useQueryClient();
-  const { data: settings, isLoading } = useQuery({ queryKey: ['siteSettings'], queryFn: getSiteSettings });
+  const { data: settings, isLoading } = useQuery({
+    queryKey: ['siteSettings'],
+    queryFn: getSiteSettings,
+    refetchOnWindowFocus: false,
+  });
   
   const [formData, setFormData] = useState<Record<string, string>>({});
 
@@ -24,17 +39,77 @@ function SiteSettings() {
 
   const updateSettingsMutation = useMutation({
     mutationFn: async (newSettings: Record<string, string>) => {
-      // Update each setting in the database
-      const promises = Object.entries(newSettings).map(([key, value]) => 
-        supabase.from('site_settings').update({ value }).eq('key', key)
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Admin session expired. Please sign in again.');
+      }
+
+      const keysToSave = Array.from(
+        new Set([...SETTING_KEYS, ...Object.keys(newSettings)])
+      ).filter((key) => key in newSettings);
+
+      if (keysToSave.length === 0) {
+        throw new Error('No settings to update.');
+      }
+
+      const existingKeys = new Set(Object.keys(settings || {}));
+      const now = new Date().toISOString();
+
+      await Promise.all(
+        keysToSave.map(async (key) => {
+          const value = newSettings[key] ?? '';
+
+          if (existingKeys.has(key)) {
+            const { data, error } = await supabase
+              .from('site_settings')
+              .update({ value, updated_at: now })
+              .eq('key', key)
+              .select();
+
+            if (error) {
+              throw new Error(error.message || `Failed to update "${key}"`);
+            }
+            if (!data || data.length === 0) {
+              throw new Error(
+                `Unable to update "${key}". Database permissions (RLS) may be blocking updates on site_settings.`
+              );
+            }
+            return;
+          }
+
+          const { data: updated, error: updateError } = await supabase
+            .from('site_settings')
+            .update({ value, updated_at: now })
+            .eq('key', key)
+            .select();
+
+          if (updateError) {
+            throw new Error(updateError.message || `Failed to update "${key}"`);
+          }
+
+          if (!updated || updated.length === 0) {
+            const { data: inserted, error: insertError } = await supabase
+              .from('site_settings')
+              .insert({ key, value, updated_at: now })
+              .select();
+
+            if (insertError) {
+              throw new Error(insertError.message || `Failed to save "${key}"`);
+            }
+            if (!inserted || inserted.length === 0) {
+              throw new Error(
+                `Unable to save "${key}". Database permissions (RLS) may be blocking writes on site_settings.`
+              );
+            }
+          }
+        })
       );
-      await Promise.all(promises);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['siteSettings'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['siteSettings'] });
       toast.success('Settings updated successfully');
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast.error(`Failed to update settings: ${error.message}`);
     }
   });

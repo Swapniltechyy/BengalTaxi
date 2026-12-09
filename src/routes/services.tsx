@@ -18,7 +18,7 @@ import taxiVector from "@/assets/bengal-taxi-car-logo.png";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { PageHero } from "@/components/PageHero";
 import { CTASection } from "@/components/CTASection";
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 import { ScrollReveal } from "@/components/ScrollReveal";
 
 export const Route = createFileRoute("/services")({
@@ -129,6 +129,7 @@ const IconMap: Record<string, React.ElementType> = {
 };
 
 function ServicesPage() {
+  const site = useSiteSettings();
   const { data: dbServices, isLoading } = useQuery({ queryKey: ['services'], queryFn: getServices });
   
   // Use database services if available, filtering out inactive ones. Fallback to hardcoded array.

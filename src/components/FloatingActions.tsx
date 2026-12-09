@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Phone, ArrowUp } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 import { useRouter } from "@tanstack/react-router";
 
 export function FloatingActions() {
+  const site = useSiteSettings();
   const [isVisible, setIsVisible] = useState(false);
   const [showMobileContact, setShowMobileContact] = useState(false);
   

@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Phone, Mail, MapPin, Send, Clock, Loader2, CheckCircle2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { PageHero } from "@/components/PageHero";
-import { site } from "@/lib/site";
+import { useSiteSettings } from "@/lib/site";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { createBooking } from "@/lib/api";
 import { toast } from "sonner";
@@ -65,6 +65,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
+  const site = useSiteSettings();
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedBooking, setSubmittedBooking] = useState<{
