@@ -499,7 +499,7 @@ function SinglePageWebsite() {
             height={1080}
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/40 to-black/10" />
         </div>
 
         <div className="container-x relative z-10 -mt-12 sm:-mt-14 md:mt-0">

@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Menu, Phone, X } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useSiteSettings } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -145,12 +144,12 @@ export function Navbar() {
           >
             <span className="relative h-4 w-4">
               <Menu
-                className={`absolute inset-0 h-4 w-4 transition-all duration-200 ease-out ${
+                className={`absolute inset-0 h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"
                 }`}
               />
               <X
-                className={`absolute inset-0 h-4 w-4 transition-all duration-200 ease-out ${
+                className={`absolute inset-0 h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0"
                 }`}
               />
@@ -160,43 +159,41 @@ export function Navbar() {
       </div>
 
       {/* Mobile nav */}
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            key="mobile-nav"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="md:hidden overflow-hidden border-t border-border bg-background"
+      <div
+        aria-hidden={!open}
+        className={`md:hidden grid bg-background transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open
+            ? "grid-rows-[1fr] opacity-100 visible border-t border-border"
+            : "grid-rows-[0fr] opacity-0 invisible pointer-events-none border-t border-transparent"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div
+            className={`container-x py-2 flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              open ? "translate-y-0" : "-translate-y-2"
+            }`}
           >
-            <motion.div
-              initial={{ y: -8 }}
-              animate={{ y: 0 }}
-              exit={{ y: -8 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="container-x py-2 flex flex-col"
-            >
-              {links.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => handleNavClick(l.id)}
-                  className={`${baseMobile} ${activeSection === l.id ? "bg-accent" : ""}`}
-                >
-                  {l.label}
-                </button>
-              ))}
-              <a
-                href={site.phoneHref}
-                className="mt-2 mb-3 inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-3 text-base font-semibold text-brand-foreground"
+            {links.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                tabIndex={open ? 0 : -1}
+                onClick={() => handleNavClick(l.id)}
+                className={`${baseMobile} ${activeSection === l.id ? "bg-accent" : ""}`}
               >
-                <Phone className="h-4 w-4" /> Call Now
-              </a>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {l.label}
+              </button>
+            ))}
+            <a
+              href={site.phoneHref}
+              tabIndex={open ? 0 : -1}
+              className="mt-2 mb-3 inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-3 text-base font-semibold text-brand-foreground"
+            >
+              <Phone className="h-4 w-4" /> Call Now
+            </a>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }
